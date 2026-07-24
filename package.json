@@ -1,0 +1,13 @@
+{
+  "name": "ajith-portfolio",
+  "version": "1.0.0",
+  "description": "Ajith A — Industry-Standard MERN Portfolio",
+  "scripts": {
+    "client": "cd client && npm run dev",
+    "server": "cd server && node server.js",
+    "dev": "start cmd /k \"cd client && npm run dev\" && start cmd /k \"cd server && node server.js\"",
+    "install:all": "cd client && npm install && cd ../server && npm install"
+  },
+  "author": "Ajith A",
+  "license": "MIT"
+}
