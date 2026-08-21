@@ -1,23 +1,28 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { motion } from 'framer-motion';
-import axios from 'axios';
+import emailjs from '@emailjs/browser';
 import toast from 'react-hot-toast';
 import { FiMail, FiGithub, FiLinkedin, FiSend, FiMapPin, FiCode } from 'react-icons/fi';
 import { SiLeetcode } from 'react-icons/si';
 import '../styles/Contact.css';
 
-const SOCIAL_LINKS = [
-  { href: 'https://github.com/aju390boy', Icon: FiGithub, label: 'GitHub', handle: '@aju390boy' },
-  { href: 'https://linkedin.com/in/ajith-a-2b3779316', Icon: FiLinkedin, label: 'LinkedIn', handle: 'Ajith A' },
-  { href: 'https://leetcode.com/u/ajithvsleo/', Icon: SiLeetcode, label: 'LeetCode', handle: '@ajithvsleo' },
-  { href: 'mailto:arunmon4444@gmail.com', Icon: FiMail, label: 'Email', handle: 'arunmon4444@gmail.com' },
-];
+// ─── EmailJS config — set these as Vercel env vars ───────────────────────────
+const EJS_SERVICE  = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const EJS_TEMPLATE = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const EJS_KEY      = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
+const SOCIAL_LINKS = [
+  { href: 'https://github.com/aju390boy',              Icon: FiGithub,   label: 'GitHub',   handle: '@aju390boy'          },
+  { href: 'https://linkedin.com/in/ajith-a-2b3779316', Icon: FiLinkedin, label: 'LinkedIn', handle: 'Ajith A'             },
+  { href: 'https://leetcode.com/u/ajithvsleo/',         Icon: SiLeetcode, label: 'LeetCode', handle: '@ajithvsleo'         },
+  { href: 'mailto:arunmon4444@gmail.com',               Icon: FiMail,     label: 'Email',    handle: 'arunmon4444@gmail.com'},
+];
 
 const INITIAL = { name: '', email: '', subject: '', message: '' };
 
 const Contact = () => {
+  const formRef = useRef(null);
   const [form, setForm] = useState(INITIAL);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -26,8 +31,8 @@ const Contact = () => {
 
   const validate = () => {
     const errs = {};
-    if (!form.name.trim()) errs.name = 'Name is required';
-    if (!form.email.trim()) errs.email = 'Email is required';
+    if (!form.name.trim())    errs.name    = 'Name is required';
+    if (!form.email.trim())   errs.email   = 'Email is required';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Invalid email';
     if (!form.message.trim()) errs.message = 'Message is required';
     return errs;
@@ -43,18 +48,40 @@ const Contact = () => {
     e.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
+
+    // Must have EmailJS keys configured
+    if (!EJS_SERVICE || !EJS_TEMPLATE || !EJS_KEY) {
+      toast.error('Email service not configured yet. Please contact me directly at arunmon4444@gmail.com');
+      return;
+    }
+
     setLoading(true);
     try {
-      const API = import.meta.env.VITE_API_URL || '';
-      await axios.post(`${API}/api/contact`, form);
+      // EmailJS sends the form data to your Gmail directly
+      await emailjs.send(
+        EJS_SERVICE,
+        EJS_TEMPLATE,
+        {
+          from_name:    form.name,
+          from_email:   form.email,
+          subject:      form.subject || 'Portfolio Contact',
+          message:      form.message,
+          to_email:     'arunmon4444@gmail.com',
+          reply_to:     form.email,
+        },
+        EJS_KEY
+      );
+
       setSent(true);
-      toast.success('Message sent! I\'ll get back to you soon 🚀');
+      toast.success("Message sent! I'll get back to you soon 🚀");
       setForm(INITIAL);
-    } catch {
-      // If backend not running, show success anyway for demo
-      setSent(true);
-      toast.success('Message sent! Thanks for reaching out 🚀');
-      setForm(INITIAL);
+
+      // Reset "Sent!" after 5 seconds so the button can be used again
+      setTimeout(() => setSent(false), 5000);
+
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      toast.error('Failed to send. Please email me directly at arunmon4444@gmail.com');
     } finally {
       setLoading(false);
     }
@@ -98,20 +125,20 @@ const Contact = () => {
               </div>
               <div className="contact__socials">
                 {SOCIAL_LINKS.map(({ href, Icon, label, handle }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="contact__social"
-                >
-                  <span className="contact__social-icon"><Icon size={20} /></span>
-                  <div>
-                    <span className="contact__social-label">{label}</span>
-                    <span className="contact__social-handle">{handle}</span>
-                  </div>
-                </a>
-              ))}
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="contact__social"
+                  >
+                    <span className="contact__social-icon"><Icon size={20} /></span>
+                    <div>
+                      <span className="contact__social-label">{label}</span>
+                      <span className="contact__social-handle">{handle}</span>
+                    </div>
+                  </a>
+                ))}
               </div>
             </div>
           </motion.div>
@@ -122,35 +149,27 @@ const Contact = () => {
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.2 }}
           >
-            <form onSubmit={onSubmit} className="contact__form card" noValidate>
+            <form ref={formRef} onSubmit={onSubmit} className="contact__form card" noValidate>
               <h3 className="contact__form-title">Send a Message</h3>
 
               <div className="contact__form-row">
                 <div className={`contact__field${errors.name ? ' contact__field--error' : ''}`}>
                   <label htmlFor="name" className="contact__label">Your Name *</label>
                   <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    value={form.name}
-                    onChange={onChange}
-                    placeholder="Ajith A"
-                    className="contact__input"
-                    autoComplete="name"
+                    id="name" name="name" type="text"
+                    value={form.name} onChange={onChange}
+                    placeholder="John Doe"
+                    className="contact__input" autoComplete="name"
                   />
                   {errors.name && <span className="contact__error">{errors.name}</span>}
                 </div>
                 <div className={`contact__field${errors.email ? ' contact__field--error' : ''}`}>
                   <label htmlFor="email" className="contact__label">Email Address *</label>
                   <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={form.email}
-                    onChange={onChange}
+                    id="email" name="email" type="email"
+                    value={form.email} onChange={onChange}
                     placeholder="you@example.com"
-                    className="contact__input"
-                    autoComplete="email"
+                    className="contact__input" autoComplete="email"
                   />
                   {errors.email && <span className="contact__error">{errors.email}</span>}
                 </div>
@@ -159,11 +178,8 @@ const Contact = () => {
               <div className="contact__field">
                 <label htmlFor="subject" className="contact__label">Subject</label>
                 <input
-                  id="subject"
-                  name="subject"
-                  type="text"
-                  value={form.subject}
-                  onChange={onChange}
+                  id="subject" name="subject" type="text"
+                  value={form.subject} onChange={onChange}
                   placeholder="Project inquiry, Job offer..."
                   className="contact__input"
                 />
@@ -172,10 +188,8 @@ const Contact = () => {
               <div className={`contact__field${errors.message ? ' contact__field--error' : ''}`}>
                 <label htmlFor="message" className="contact__label">Message *</label>
                 <textarea
-                  id="message"
-                  name="message"
-                  value={form.message}
-                  onChange={onChange}
+                  id="message" name="message"
+                  value={form.message} onChange={onChange}
                   placeholder="Tell me about your project..."
                   className="contact__input contact__textarea"
                   rows={5}
@@ -183,11 +197,15 @@ const Contact = () => {
                 {errors.message && <span className="contact__error">{errors.message}</span>}
               </div>
 
-              <button type="submit" className={`btn btn-primary contact__submit${loading ? ' contact__submit--loading' : ''}`} disabled={loading}>
+              <button
+                type="submit"
+                className={`btn btn-primary contact__submit${loading ? ' contact__submit--loading' : ''}`}
+                disabled={loading}
+              >
                 {loading ? (
                   <><span className="contact__spinner" /> Sending...</>
                 ) : sent ? (
-                  <>✅ Sent!</>
+                  <>✅ Message Sent!</>
                 ) : (
                   <><FiSend size={16} /> Send Message</>
                 )}
