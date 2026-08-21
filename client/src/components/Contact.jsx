@@ -10,8 +10,8 @@ import '../styles/Contact.css';
 const SOCIAL_LINKS = [
   { href: 'https://github.com/aju390boy', Icon: FiGithub, label: 'GitHub', handle: '@aju390boy' },
   { href: 'https://linkedin.com/in/ajith-a-2b3779316', Icon: FiLinkedin, label: 'LinkedIn', handle: 'Ajith A' },
-  { href: 'https://leetcode.com/u/aju390boy/', Icon: SiLeetcode, label: 'LeetCode', handle: '@aju390boy' },
-  { href: 'mailto:ajithaj390@gmail.com', Icon: FiMail, label: 'Email', handle: 'ajithaj390@gmail.com' },
+  { href: 'https://leetcode.com/u/ajithvsleo/', Icon: SiLeetcode, label: 'LeetCode', handle: '@ajithvsleo' },
+  { href: 'mailto:arunmon4444@gmail.com', Icon: FiMail, label: 'Email', handle: 'arunmon4444@gmail.com' },
 ];
 
 

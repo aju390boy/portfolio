@@ -2,14 +2,14 @@ import { useState, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { FiGithub, FiExternalLink, FiX, FiStar } from 'react-icons/fi';
-import vxorImg from '../assets/vxor_project.png';
-import sortingImg from '../assets/sorting_project.png';
-import starbucksImg from '../assets/starbucks_project.png';
-import leetcodeImg from '../assets/leetcode_project.png';
+import voltticketImg  from '../assets/voltticket_project.png';
+import rmaImg         from '../assets/rma_dashboard_project.png';
+import sortingImg     from '../assets/sorting_project.png';
+import vxorImg        from '../assets/vxor_project.png';
 import '../styles/Projects.css';
 
-// ─── Pure framer-motion 3-D tilt (no external lib) ────────────────────────────
-const TiltCard = ({ children, color }) => {
+// ─── Pure framer-motion 3-D tilt ──────────────────────────────────────────────
+const TiltCard = ({ children }) => {
   const ref = useRef(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -22,8 +22,8 @@ const TiltCard = ({ children, color }) => {
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
+    x.set((e.clientX - rect.left) / rect.width  - 0.5);
+    y.set((e.clientY - rect.top)  / rect.height - 0.5);
   };
   const onLeave = () => { x.set(0); y.set(0); };
 
@@ -41,71 +41,71 @@ const TiltCard = ({ children, color }) => {
   );
 };
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
+// ─── Projects (ordered: VoltTicket → RMA → Sorting → VXOR) ───────────────────
 const PROJECTS = [
   {
     id: 1,
-    title: 'VXOR-',
-    emoji: '🔮',
+    title: 'VoltTicket',
+    emoji: '🎟️',
     tag: 'MERN',
     category: 'mern',
     featured: true,
-    description: 'A full-stack MERN web application with authentication, RESTful APIs, and a responsive glassmorphism UI. Built with clean architecture and production mindset.',
-    longDesc: 'VXOR- is a full-stack application built with the complete MERN stack (MongoDB, Express, React, Node.js). Features include user authentication with JWT, protected routes, RESTful API design, and a responsive glassmorphism UI.',
-    tech: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'EJS', 'JWT', 'REST API'],
-    github: 'https://github.com/aju390boy/VXOR-',
+    description: 'A full-stack event ticketing platform built with MERN stack. Features event creation, QR code tickets, booking management, and a real-time admin dashboard.',
+    longDesc: 'VoltTicket is a complete event ticketing system built on the MERN stack. It includes user authentication with JWT, event CRUD operations, QR-code-based ticket generation, booking status tracking, and an admin panel for managing events and revenue analytics.',
+    tech: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'JWT', 'QR Code', 'REST API'],
+    github: 'https://github.com/aju390boy/voltticket',
     live: null,
-    image: vxorImg,
-    color: '#7C3AED',
+    image: voltticketImg,
+    color: '#E5E5E5',
   },
   {
     id: 2,
+    title: 'RMA Dashboard',
+    emoji: '📊',
+    tag: 'MERN',
+    category: 'mern',
+    featured: true,
+    description: 'Return Merchandise Authorization dashboard with data tables, status tracking (Approved/Rejected/Pending), filters, and return trend charts. Built with MERN stack.',
+    longDesc: 'The RMA Dashboard is an enterprise-grade admin panel for managing return merchandise authorizations. It features paginated data tables, multi-filter search, real-time status updates, return trend analytics with charts, and role-based access control — all built with the MERN stack.',
+    tech: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'Chart.js', 'REST API'],
+    github: 'https://github.com/aju390boy/rma-dashboard',
+    live: null,
+    image: rmaImg,
+    color: '#A0A0A0',
+  },
+  {
+    id: 3,
     title: 'Sorting Visualizer',
     emoji: '⚡',
     tag: 'Frontend',
     category: 'frontend',
-    featured: true,
+    featured: false,
     description: 'Interactive sorting algorithm visualizer with animated bar charts. Supports Bubble, Merge, Quick Sort with speed control. Deployed on Vercel.',
     longDesc: 'An interactive sorting algorithm visualizer that brings DSA concepts to life. Users can select algorithms, control animation speed, and watch the sorting process in real time with color-coded bar transitions.',
     tech: ['JavaScript', 'HTML5', 'CSS3', 'Algorithm Design', 'Canvas API'],
     github: 'https://github.com/aju390boy/sorting-algorithm-',
     live: 'https://sorting-algorithm-red.vercel.app/',
     image: sortingImg,
-    color: '#06B6D4',
-  },
-  {
-    id: 3,
-    title: 'Starbucks Clone',
-    emoji: '☕',
-    tag: 'Frontend',
-    category: 'frontend',
-    featured: false,
-    description: 'Pixel-perfect Starbucks website clone. Premium frontend UI with product showcases, smooth scrolling, and responsive design built with HTML, CSS & JS.',
-    longDesc: 'A pixel-perfect recreation of the Starbucks website featuring a responsive layout, product showcase cards, hero banners, and smooth CSS animations. Demonstrates strong understanding of modern web design principles.',
-    tech: ['HTML5', 'CSS3', 'JavaScript', 'Responsive Design', 'CSS Animations'],
-    github: 'https://github.com/aju390boy/Starbucks',
-    live: null,
-    image: starbucksImg,
-    color: '#00A862',
+    color: '#707070',
   },
   {
     id: 4,
-    title: 'LeetCode Solutions',
-    emoji: '🧩',
-    tag: 'DSA',
-    category: 'dsa',
+    title: 'VXOR-',
+    emoji: '🔮',
+    tag: 'MERN',
+    category: 'mern',
     featured: false,
-    description: 'Daily DSA practice — 100+ LeetCode problems solved in JavaScript. Covers Arrays, Strings, Trees, Graphs, Dynamic Programming and more.',
-    longDesc: 'A curated repository of 100+ LeetCode solutions written in JavaScript. Problems span Easy to Hard difficulty, covering core DSA topics: Arrays, Strings, Linked Lists, Trees, Graphs, and Dynamic Programming.',
-    tech: ['JavaScript', 'DSA', 'LeetCode', 'Algorithms', 'Data Structures'],
-    github: 'https://github.com/aju390boy/Leetcode',
-    live: 'https://leetcode.com/u/aju390boy/',
-    image: leetcodeImg,
-    color: '#F59E0B',
+    description: 'A full-stack MERN web application with authentication, real-time features, RESTful APIs, and a responsive glassmorphism UI. Built with clean architecture.',
+    longDesc: 'VXOR- is a full-stack application built with the complete MERN stack (MongoDB, Express, React, Node.js). Features include user authentication with JWT, protected routes, RESTful API design, and a responsive glassmorphism UI.',
+    tech: ['MongoDB', 'Express.js', 'React.js', 'Node.js', 'EJS', 'JWT', 'REST API'],
+    github: 'https://github.com/aju390boy/VXOR-',
+    live: null,
+    image: vxorImg,
+    color: '#505050',
   },
 ];
 
-const FILTERS = ['All', 'MERN', 'Frontend', 'DSA'];
+const FILTERS = ['All', 'MERN', 'Frontend'];
 
 // ─── Modal ─────────────────────────────────────────────────────────────────────
 const ProjectModal = ({ project, onClose }) => (
@@ -124,12 +124,10 @@ const ProjectModal = ({ project, onClose }) => (
       transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       onClick={e => e.stopPropagation()}
     >
-      <button className="project-modal__close btn btn-icon" onClick={onClose}>
-        <FiX size={18} />
-      </button>
+      <button className="project-modal__close btn btn-icon" onClick={onClose}><FiX size={18} /></button>
       <div className="project-modal__img-wrap">
         <img src={project.image} alt={project.title} className="project-modal__img" />
-        <div className="project-modal__img-overlay" style={{ background: `${project.color}20` }} />
+        <div className="project-modal__img-overlay" style={{ background: `${project.color}18` }} />
       </div>
       <div className="project-modal__body">
         <div className="project-modal__header">
@@ -212,7 +210,7 @@ const Projects = () => {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.4, delay: i * 0.08 }}
               >
-                <TiltCard color={project.color}>
+                <TiltCard>
                   <div
                     className={`project-card${project.featured ? ' project-card--featured' : ''}`}
                     style={{ '--project-color': project.color }}
@@ -251,9 +249,7 @@ const Projects = () => {
                             <FiExternalLink size={16} /> Live
                           </a>
                         )}
-                        <button className="project-card__link project-card__link--details">
-                          Details →
-                        </button>
+                        <button className="project-card__link project-card__link--details">Details →</button>
                       </div>
                     </div>
                   </div>

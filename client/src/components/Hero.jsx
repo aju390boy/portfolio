@@ -9,7 +9,7 @@ import '../styles/Hero.css';
 const SOCIAL_LINKS = [
   { href: 'https://github.com/aju390boy', Icon: FiGithub, label: 'GitHub' },
   { href: 'https://linkedin.com/in/ajith-a-2b3779316', Icon: FiLinkedin, label: 'LinkedIn' },
-  { href: 'https://leetcode.com/u/aju390boy/', Icon: SiLeetcode, label: 'LeetCode' },
+  { href: 'https://leetcode.com/u/ajithvsleo/', Icon: SiLeetcode, label: 'LeetCode' },
 ];
 
 const TECH_BADGES = ['React.js', 'Node.js', 'MongoDB', 'Express.js', 'TypeScript', 'DSA'];
