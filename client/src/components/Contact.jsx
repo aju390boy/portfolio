@@ -7,10 +7,13 @@ import { FiMail, FiGithub, FiLinkedin, FiSend, FiMapPin, FiCode } from 'react-ic
 import { SiLeetcode } from 'react-icons/si';
 import '../styles/Contact.css';
 
-// ─── EmailJS config — set these as Vercel env vars ───────────────────────────
+// ─── Email delivery config ───────────────────────────────────────────────────
+const OWNER_EMAIL  = 'arunmon4444@gmail.com';
+const FORMSUBMIT_URL = `https://formsubmit.co/ajax/${OWNER_EMAIL}`;
 const EJS_SERVICE  = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EJS_TEMPLATE = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const EJS_KEY      = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+const API_URL      = import.meta.env.VITE_API_URL;
 
 const SOCIAL_LINKS = [
   { href: 'https://github.com/aju390boy',              Icon: FiGithub,   label: 'GitHub',   handle: '@aju390boy'          },
@@ -20,6 +23,54 @@ const SOCIAL_LINKS = [
 ];
 
 const INITIAL = { name: '', email: '', subject: '', message: '' };
+
+/** Sends the contact payload through EmailJS when env vars are configured. */
+const sendWithEmailJS = (payload) =>
+  emailjs.send(
+    EJS_SERVICE,
+    EJS_TEMPLATE,
+    {
+      from_name: payload.name,
+      from_email: payload.email,
+      subject: payload.subject || 'Portfolio Contact',
+      message: payload.message,
+      to_email: OWNER_EMAIL,
+      reply_to: payload.email,
+    },
+    EJS_KEY
+  );
+
+/** Sends the contact payload directly to Gmail via FormSubmit's AJAX API. */
+const sendWithFormSubmit = async (payload) => {
+  const response = await fetch(FORMSUBMIT_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      name: payload.name,
+      email: payload.email,
+      subject: payload.subject || 'Portfolio Contact',
+      message: payload.message,
+      _subject: payload.subject
+        ? `Portfolio Contact: ${payload.subject}`
+        : `New Portfolio Message from ${payload.name}`,
+      _replyto: payload.email,
+      _template: 'table',
+      _captcha: 'false',
+    }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+  const isSuccess = response.ok && (data.success === true || data.success === 'true');
+
+  if (!isSuccess) {
+    throw new Error(data.message || 'Unable to send message right now.');
+  }
+
+  return data;
+};
 
 const Contact = () => {
   const formRef = useRef(null);
@@ -33,7 +84,7 @@ const Contact = () => {
     const errs = {};
     if (!form.name.trim())    errs.name    = 'Name is required';
     if (!form.email.trim())   errs.email   = 'Email is required';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Invalid email';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Invalid email';
     if (!form.message.trim()) errs.message = 'Message is required';
     return errs;
   };
@@ -46,31 +97,34 @@ const Contact = () => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
 
-    // Must have EmailJS keys configured
-    if (!EJS_SERVICE || !EJS_TEMPLATE || !EJS_KEY) {
-      toast.error('Email service not configured yet. Please contact me directly at arunmon4444@gmail.com');
-      return;
-    }
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
+    };
 
     setLoading(true);
     try {
-      // EmailJS sends the form data to your Gmail directly
-      await emailjs.send(
-        EJS_SERVICE,
-        EJS_TEMPLATE,
-        {
-          from_name:    form.name,
-          from_email:   form.email,
-          subject:      form.subject || 'Portfolio Contact',
-          message:      form.message,
-          to_email:     'arunmon4444@gmail.com',
-          reply_to:     form.email,
-        },
-        EJS_KEY
-      );
+      if (EJS_SERVICE && EJS_TEMPLATE && EJS_KEY) {
+        await sendWithEmailJS(payload);
+      } else {
+        await sendWithFormSubmit(payload);
+      }
+
+      // Persist to backend database if API_URL is configured (non-blocking)
+      if (API_URL) {
+        fetch(`${API_URL}/api/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      }
 
       setSent(true);
       toast.success("Message sent! I'll get back to you soon 🚀");
@@ -78,10 +132,14 @@ const Contact = () => {
 
       // Reset "Sent!" after 5 seconds so the button can be used again
       setTimeout(() => setSent(false), 5000);
-
     } catch (err) {
-      console.error('EmailJS error:', err);
-      toast.error('Failed to send. Please email me directly at arunmon4444@gmail.com');
+      console.error('Contact send error:', err);
+      const msg = String(err?.message || '');
+      if (msg.toLowerCase().includes('activat')) {
+        toast.error(`Activation needed: check ${OWNER_EMAIL} and click "Activate Form" once.`);
+      } else {
+        toast.error(`Failed to send. Please email me directly at ${OWNER_EMAIL}`);
+      }
     } finally {
       setLoading(false);
     }
