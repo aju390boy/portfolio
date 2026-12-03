@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { motion } from 'framer-motion';
 import emailjs from '@emailjs/browser';
@@ -25,20 +25,25 @@ const SOCIAL_LINKS = [
 const INITIAL = { name: '', email: '', subject: '', message: '' };
 
 /** Sends the contact payload through EmailJS when env vars are configured. */
-const sendWithEmailJS = (payload) =>
-  emailjs.send(
+const sendWithEmailJS = (payload) => {
+  const subjectText = payload.subject || 'Portfolio Contact';
+  return emailjs.send(
     EJS_SERVICE,
     EJS_TEMPLATE,
     {
+      name: payload.name,
+      email: payload.email,
+      title: subjectText,
       from_name: payload.name,
       from_email: payload.email,
-      subject: payload.subject || 'Portfolio Contact',
+      subject: subjectText,
       message: payload.message,
       to_email: OWNER_EMAIL,
       reply_to: payload.email,
     },
-    EJS_KEY
+    { publicKey: EJS_KEY }
   );
+};
 
 /** Sends the contact payload directly to Gmail via FormSubmit's AJAX API. */
 const sendWithFormSubmit = async (payload) => {
@@ -73,7 +78,6 @@ const sendWithFormSubmit = async (payload) => {
 };
 
 const Contact = () => {
-  const formRef = useRef(null);
   const [form, setForm] = useState(INITIAL);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -207,7 +211,7 @@ const Contact = () => {
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.7, delay: 0.2 }}
           >
-            <form ref={formRef} onSubmit={onSubmit} className="contact__form card" noValidate>
+            <form onSubmit={onSubmit} className="contact__form card" noValidate>
               <h3 className="contact__form-title">Send a Message</h3>
 
               <div className="contact__form-row">
